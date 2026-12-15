@@ -3,7 +3,7 @@ import express from 'express';
 
 // A function that builds and returns our web application.
 // Later we will pass the database and the payment gateway in here so tests can swap in fakes.
-export function createApp() {
+export function createApp({db,auth}) {
   // Create the Express application object that everything below is attached to
   const app = express();
 
