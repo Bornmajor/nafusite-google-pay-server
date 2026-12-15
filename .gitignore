@@ -1,0 +1,14 @@
+# Libraries npm downloads; anyone can recreate them with "npm install", so they never go in git
+node_modules/
+
+# Your real settings and secrets live here; only the .env.example copy is committed
+.env
+
+# Folder for the Firebase service account key (a secret that gives full admin access)
+secrets/
+
+# Log files Node or npm may write
+*.log
+
+# Windows folder-view files
+Thumbs.db
