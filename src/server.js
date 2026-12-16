@@ -17,9 +17,18 @@ const gateway = createGateway(process.env.GATEWAY || 'fake');
 // Build the application and give it those parts
 const app = createApp({ db, auth, gateway });
 
-// Start listening. '127.0.0.1' means only this computer can reach the server directly;
-// the phone gets in through adb reverse.
-app.listen(port, '127.0.0.1', () => {
-  // This runs once the server is ready; print where to find it and which gateway is active
-  console.log(`Server listening on http://localhost:${port} (gateway: ${process.env.GATEWAY || 'fake'})`);
-});
+// Start listening on both "loopback" addresses of this computer: 127.0.0.1 (IPv4) and ::1 (IPv6).
+// adb reverse sends the phone's requests to "localhost", which on Windows can mean either one, so we answer on both.
+// Both addresses are private to this computer: nothing on the Wi-Fi can reach the server directly.
+for (const host of ['127.0.0.1', '::1']) {
+  // Start one listener for this address
+  const server = app.listen(port, host, () => {
+    // This runs once the listener is ready; print where to find it and which gateway is active
+    console.log(`Server listening on http://${host.includes(':') ? `[${host}]` : host}:${port} (gateway: ${process.env.GATEWAY || 'fake'})`);
+  });
+  // If this address is not available on this computer (for example IPv6 is switched off), say so and carry on
+  server.on('error', (error) => {
+    // Print a short note instead of crashing, because the other address may still work
+    console.log(`Not listening on ${host}: ${error.code || error.message}`);
+  });
+}
